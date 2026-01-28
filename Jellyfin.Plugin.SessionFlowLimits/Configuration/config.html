@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Session Flow Limits</title>
+</head>
+<body>
+<div data-role="page" class="page type-interior pluginConfigurationPage esqConfigurationPage">
+    <div data-role="content">
+        <div class="content-primary">
+            <form class="esqConfigurationForm">
+                <div class="verticalSection verticalSection-extrabottompadding">
+                    <div class="sectionTitleContainer flex align-items-center">
+                        <h2 class="sectionTitle">Session Flow Limits Settings:</h2>
+                    </div>
+                    <div class="verticalSection verticalSection-extrabottompadding">
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" id="txtMaxConcurrentPlaybacks" label="Max Concurrent Playbacks:" />
+                            <div class="fieldDescription">The maximum number of concurrent playbacks allowed per user. Default is 1.</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <button is="emby-button" type="submit" data-theme="b" class="raised button-submit block">
+                            <span>${Save}</span>
+                        </button>
+                        <button is="emby-button" type="button" class="raised button-cancel block btnCancel" onclick="history.back();">
+                            <span>${ButtonCancel}</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script type="text/javascript">
+        var SessionFlowLimitsConfigurationPage = {
+            pluginUniqueId: "61525091-B789-4243-9A9A-123456789ABD"
+        };
+
+        window.addEventListener("pageshow", function (_) {
+            Dashboard.showLoadingMsg();
+            // var page = document.querySelector(".esqConfigurationPage");
+            
+            window.ApiClient.getPluginConfiguration(SessionFlowLimitsConfigurationPage.pluginUniqueId).then(function (config) {
+                document.querySelector("#txtMaxConcurrentPlaybacks").value = config.MaxConcurrentPlaybacks || "1";
+                Dashboard.hideLoadingMsg();
+            });
+        });
+
+        document.querySelector(".esqConfigurationForm").addEventListener("submit", function(e){
+            e.preventDefault();
+            Dashboard.showLoadingMsg();
+            var maxPlaybacks = parseInt(document.querySelector("#txtMaxConcurrentPlaybacks").value);
+
+            window.ApiClient.getPluginConfiguration(SessionFlowLimitsConfigurationPage.pluginUniqueId).then(function (config) {
+                config.MaxConcurrentPlaybacks = maxPlaybacks;
+                window.ApiClient.updatePluginConfiguration(SessionFlowLimitsConfigurationPage.pluginUniqueId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+            });
+
+            // Disable default form submission
+            return false;
+        });
+    </script>
+</div>
+</body>
+</html>
